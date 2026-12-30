@@ -1,0 +1,10 @@
+.dev.vars
+.env
+.env.*
+node_modules/
+.wrangler/
+.cloudflare/
+*.log
+
+Dobryak-reference.png
+Slovo-Dobryaka-100.txt
