@@ -25,11 +25,17 @@ async function validSecret(a,b){
  const hash=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
  const [x,y]=await Promise.all([hash(a),hash(b)]);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
 }
+// Address the requester in both inline and command mode; keep message text plain.
+function addressedFortune(user,text){
+ const username=typeof user?.username==='string'&&/^[A-Za-z0-9_]+$/.test(user.username)?'@'+user.username:null;
+ const name=[user?.first_name,user?.last_name].filter(v=>typeof v==='string'&&v.trim()).join(' ').replace(/\s+/g,' ').trim().slice(0,128);
+ return 'Предсказание для '+(username||name||'тебя')+':\n\n'+text;
+}
 export function telegramAction(update,username,draw,selected){
  if(update?.inline_query?.id){
   const q=update.inline_query;
   const {text}=(selected??pickFortune(draw));
-  return {method:'answerInlineQuery',inline_query_id:q.id,cache_time:0,is_personal:true,results:[{type:'article',id:crypto.randomUUID(),title:'🔮 Получить предсказание',description:'Слово Добряка знает, что тебе сказать.',input_message_content:{message_text:text}}]};
+  return {method:'answerInlineQuery',inline_query_id:q.id,cache_time:0,is_personal:true,results:[{type:'article',id:crypto.randomUUID(),title:'🔮 Получить предсказание',description:'Слово Добряка знает, что тебе сказать.',input_message_content:{message_text:addressedFortune(q.from,text)}}]};
  }
  const m=update?.message;
  if(!m||typeof m.text!=='string'||!Number.isSafeInteger(m.chat?.id)||!Number.isSafeInteger(m.message_id)||m.from?.is_bot)return null;
@@ -38,7 +44,7 @@ export function telegramAction(update,username,draw,selected){
  const help=['start','help'].includes(match[1].toLowerCase());
  if(help&&m.chat.type!=='private'&&!match[2])return null;
  if(help)return {method:'sendMessage',chat_id:m.chat.id,text:greeting.replace('@имя_бота','@'+username),reply_parameters:{message_id:m.message_id,allow_sending_without_reply:true}};
- return {method:'sendMessage',chat_id:m.chat.id,text:(selected??pickFortune(draw)).text,reply_parameters:{message_id:m.message_id,allow_sending_without_reply:true}};
+ return {method:'sendMessage',chat_id:m.chat.id,text:addressedFortune(m.from,(selected??pickFortune(draw)).text),reply_parameters:{message_id:m.message_id,allow_sending_without_reply:true}};
 }
 export default{async fetch(request,env){
  const path=new URL(request.url).pathname;

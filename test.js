@@ -21,3 +21,13 @@ test('chat isolation, inline scope, stable persistence and no writes for help or
  await worker.fetch(new Request('https://worker.test/telegram',{method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':'test-secret'},body:JSON.stringify(message('/future@PredskazBot'))}),env2);assert.equal(count,before);
  assert.equal(states.size,3);assert([...states.keys()].every(k=>/^[0-9a-f]{64}$/.test(k)));
 });
+
+test('addresses inline and command requester with username or display name',()=>{
+ const selected={text:'Тестовая реплика'};
+ const inline=from=>telegramAction({inline_query:{id:'42',from}},username,undefined,selected).results[0].input_message_content.message_text;
+ assert.equal(inline({id:1,username:'stalkerpeshkov',first_name:'Сергей'}),'Предсказание для @stalkerpeshkov:\n\nТестовая реплика');
+ assert.equal(inline({id:2,first_name:'Иван',last_name:'Иванов'}),'Предсказание для Иван Иванов:\n\nТестовая реплика');
+ assert.equal(inline({id:3,first_name:'<b>Имя</b>'}),'Предсказание для <b>Имя</b>:\n\nТестовая реплика');
+ const command=message('/good');command.message.from.username='test_user';
+ assert.equal(telegramAction(command,username,undefined,selected).text,'Предсказание для @test_user:\n\nТестовая реплика');
+ });
