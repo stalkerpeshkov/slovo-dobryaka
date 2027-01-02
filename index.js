@@ -29,7 +29,7 @@ async function validSecret(a,b){
 function addressedFortune(user,text){
  const username=typeof user?.username==='string'&&/^[A-Za-z0-9_]+$/.test(user.username)?'@'+user.username:null;
  const name=[user?.first_name,user?.last_name].filter(v=>typeof v==='string'&&v.trim()).join(' ').replace(/\s+/g,' ').trim().slice(0,128);
- return 'Предсказание для '+(username||name||'тебя')+':\n\n'+text;
+ return 'Пару ласковых для '+(username||name||'тебя')+':\n\n'+text;
 }
 export function telegramAction(update,username,draw,selected){
  if(update?.inline_query?.id){

@@ -25,9 +25,9 @@ test('chat isolation, inline scope, stable persistence and no writes for help or
 test('addresses inline and command requester with username or display name',()=>{
  const selected={text:'Тестовая реплика'};
  const inline=from=>telegramAction({inline_query:{id:'42',from}},username,undefined,selected).results[0].input_message_content.message_text;
- assert.equal(inline({id:1,username:'stalkerpeshkov',first_name:'Сергей'}),'Предсказание для @stalkerpeshkov:\n\nТестовая реплика');
- assert.equal(inline({id:2,first_name:'Иван',last_name:'Иванов'}),'Предсказание для Иван Иванов:\n\nТестовая реплика');
- assert.equal(inline({id:3,first_name:'<b>Имя</b>'}),'Предсказание для <b>Имя</b>:\n\nТестовая реплика');
+ assert.equal(inline({id:1,username:'stalkerpeshkov',first_name:'Сергей'}),'Пару ласковых для @stalkerpeshkov:\n\nТестовая реплика');
+ assert.equal(inline({id:2,first_name:'Иван',last_name:'Иванов'}),'Пару ласковых для Иван Иванов:\n\nТестовая реплика');
+ assert.equal(inline({id:3,first_name:'<b>Имя</b>'}),'Пару ласковых для <b>Имя</b>:\n\nТестовая реплика');
  const command=message('/good');command.message.from.username='test_user';
- assert.equal(telegramAction(command,username,undefined,selected).text,'Предсказание для @test_user:\n\nТестовая реплика');
+ assert.equal(telegramAction(command,username,undefined,selected).text,'Пару ласковых для @test_user:\n\nТестовая реплика');
  });
